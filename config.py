@@ -1,6 +1,9 @@
-from dotenv import load_dotenv
 import os
+from pathlib import Path
 
-load_dotenv()
+from dotenv import load_dotenv
 
-API_KEY = os.getenv("OPENWEATHER_API_KEY")
+PROJECT_ROOT = Path(__file__).resolve().parent
+load_dotenv(PROJECT_ROOT / ".env")
+
+API_KEY = os.getenv("OPENWEATHER_API_KEY", "").strip()

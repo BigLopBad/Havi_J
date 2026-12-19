@@ -1,63 +1,41 @@
 import csv
-import os
-import matplotlib.pyplot as plt
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+HISTORY_FILE = PROJECT_ROOT / "data" / "weather_history.csv"
+
+FIELDNAMES = [
+    "City",
+    "Temperature",
+    "Humidity",
+    "Pressure",
+    "Wind",
+    "Condition",
+]
 
 
-FILE = "data/weather_history.csv"
-
-
-def save_weather(data):
-
-    file_exists = os.path.exists(FILE)
-
-    with open(
-        FILE,
-        "a",
-        newline="",
-        encoding="utf-8"
-    ) as f:
-
-        writer = csv.writer(f)
-
-        if not file_exists:
-
-            writer.writerow([
-                "City",
-                "Temperature",
-                "Humidity",
-                "Pressure",
-                "Wind",
-                "Condition"
-            ])
-
-        writer.writerow([
-
+def save_weather(data: dict) -> None:
+    """Append one valid current-weather observation to the history CSV."""
+    try:
+        main = data["main"]
+        wind = data["wind"]
+        weather = data["weather"][0]
+        row = [
             data["name"],
+            main["temp"],
+            main["humidity"],
+            main["pressure"],
+            wind["speed"],
+            weather["main"],
+        ]
+    except (KeyError, IndexError, TypeError):
+        return
 
-            data["main"]["temp"],
+    HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    file_exists = HISTORY_FILE.exists() and HISTORY_FILE.stat().st_size > 0
 
-            data["main"]["humidity"],
-
-            data["main"]["pressure"],
-
-            data["wind"]["speed"],
-
-            data["weather"][0]["main"]
-
-        ])
-
-def plot_temperature(history):
-
-    x = list(range(len(history)))
-    y = [item["temp"] for item in history]
-
-    plt.figure(figsize=(8,4))
-    plt.plot(x, y)
-
-    plt.title("Temperature History")
-    plt.xlabel("Search")
-    plt.ylabel("°C")
-
-    plt.grid(True)
-
-    plt.show()
+    with HISTORY_FILE.open("a", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        if not file_exists:
+            writer.writerow(FIELDNAMES)
+        writer.writerow(row)

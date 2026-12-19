@@ -1,53 +1,71 @@
-from PySide6.QtWidgets import (
-    QFrame,
-    QLabel,
-    QGridLayout,
-    QVBoxLayout
-)
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QHBoxLayout
 
 
 class AICard(QFrame):
+    """AI/prototype panel. Keeps the QLabel attributes used by the analyzer integration."""
 
     def __init__(self):
         super().__init__()
+        self.setObjectName("insightPanel")
 
-        self.setStyleSheet("""
-        QFrame{
-            background:#1f2937;
-            border-radius:18px;
-        }
+        root = QVBoxLayout(self)
+        root.setContentsMargins(22, 20, 22, 20)
+        root.setSpacing(14)
 
-        QLabel{
-            color:white;
-        }
-        """)
+        header = QHBoxLayout()
+        title_block = QVBoxLayout()
+        title_block.setSpacing(3)
 
-        layout = QVBoxLayout(self)
+        title = QLabel("ATMOSPHERE INTELLIGENCE")
+        title.setObjectName("eyebrow")
+        subtitle = QLabel("Personal weather insights")
+        subtitle.setObjectName("panelTitle")
+        title_block.addWidget(title)
+        title_block.addWidget(subtitle)
 
-        title = QLabel("🤖 AI Insight")
-        title.setStyleSheet(
-            "font-size:24px;font-weight:bold;"
+        self.status = QLabel("IN DEVELOPMENT")
+        self.status.setObjectName("prototypeBadge")
+        self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        header.addLayout(title_block)
+        header.addStretch()
+        header.addWidget(self.status)
+        root.addLayout(header)
+
+        grid = QHBoxLayout()
+        grid.setSpacing(12)
+
+        self.feels_panel, self.feels = self._insight("FEELS LIKE", "--")
+        self.recommendation_panel, self.recommendation = self._insight(
+            "RECOMMENDATION", "Waiting for weather data"
         )
+        self.wind_panel, self.wind = self._insight("WIND PROFILE", "--")
+        self.summary_panel, self.summary = self._insight("CONDITION SUMMARY", "--")
 
-        layout.addWidget(title)
+        for panel in (
+            self.feels_panel,
+            self.recommendation_panel,
+            self.wind_panel,
+            self.summary_panel,
+        ):
+            grid.addWidget(panel, 1)
+        root.addLayout(grid)
 
-        grid = QGridLayout()
+    @staticmethod
+    def _insight(label: str, initial: str):
+        panel = QFrame()
+        panel.setObjectName("insightTile")
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setSpacing(7)
 
-        self.feels = QLabel("--")
-        self.recommendation = QLabel("--")
-        self.wind = QLabel("--")
-        self.summary = QLabel("--")
-
-        grid.addWidget(QLabel("Feels Like"),0,0)
-        grid.addWidget(self.feels,0,1)
-
-        grid.addWidget(QLabel("Recommendation"),1,0)
-        grid.addWidget(self.recommendation,1,1)
-
-        grid.addWidget(QLabel("Wind"),2,0)
-        grid.addWidget(self.wind,2,1)
-
-        grid.addWidget(QLabel("Summary"),3,0)
-        grid.addWidget(self.summary,3,1)
-
-        layout.addLayout(grid)
+        caption = QLabel(label)
+        caption.setObjectName("metricCaption")
+        value = QLabel(initial)
+        value.setObjectName("insightValue")
+        value.setWordWrap(True)
+        value.setMinimumHeight(42)
+        layout.addWidget(caption)
+        layout.addWidget(value)
+        return panel, value
